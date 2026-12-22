@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Test the SessionStart hook of managed-settings.json. Each case runs the hook
-# command with sh in an empty folder, with the two Homebrew bundle paths swapped
-# for paths in a temp folder that the test deletes.
+# Test the SessionStart hook and the model variables of managed-settings.json.
+# Each hook case runs the hook command with sh in an empty folder, with the two
+# Homebrew bundle paths swapped for paths in a temp folder that the test deletes.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -74,6 +74,24 @@ if jq -e '.env | has("SSL_CERT_FILE") | not' managed-settings.json >/dev/null; t
   echo "  ✓ the env block has no SSL_CERT_FILE"
 else
   echo "  ✘ the env block has no SSL_CERT_FILE: it has $(jq -r .env.SSL_CERT_FILE managed-settings.json)"
+  failed=1
+fi
+
+# The Agent tool takes only an alias. Without these variables, the fire
+# implementer runs on CLAUDE_CODE_SUBAGENT_MODEL.
+for name in DEV_IMPLEMENTER_MODEL DEV_ESCALATION_MODEL; do
+  value=$(jq -r --arg name "$name" '.env[$name] // ""' managed-settings.json)
+  if [[ $value =~ ^(sonnet|opus|haiku|fable)$ ]]; then
+    echo "  ✓ $name is a model alias"
+  else
+    echo "  ✘ $name is a model alias: it is \"$value\""
+    failed=1
+  fi
+done
+if jq -e '.env.DEV_ESCALATION_MODEL != .env.DEV_IMPLEMENTER_MODEL' managed-settings.json >/dev/null; then
+  echo "  ✓ round 3 runs on another model than rounds 1 and 2"
+else
+  echo "  ✘ round 3 runs on another model than rounds 1 and 2: both are $(jq -r .env.DEV_IMPLEMENTER_MODEL managed-settings.json)"
   failed=1
 fi
 
