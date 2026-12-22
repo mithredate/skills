@@ -5,7 +5,7 @@ execution:
   timeout_seconds: 600
   allowed_tools: [Skill, Read]
   prompt: |
-    Call the Skill tool with `productivity:write-ste`, and then with `productivity:unslop`. Check the text between the two lines below with both skills. It is a text that people read. Do not rewrite it.
+    Call the Skill tool with `productivity:write-ste`, and then with `productivity:unslop`. Check the text between the two lines below with both skills. It is a text that agents read. Do not rewrite it.
 
     ---
     Die Prüfung der Konfigurationsdatei erfolgt vor dem Start. So funktioniert das Werkzeug: Es liest die Benutzerkontoeinstellungsseite und speichert die Werte. Die Datei wird vom Skript gelesen — das Werkzeug ist nicht nur schnell, sondern auch zuverlässig. Der Nutzer sollte die Werte mittels der Übersicht prüfen.
