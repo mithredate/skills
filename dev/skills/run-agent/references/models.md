@@ -22,6 +22,7 @@ On Codex, set them in a `config.toml`. A Codex model ID holds its version, so ch
 ```toml
 [agents]
 default_subagent_model = "gpt-6.2-sol"
+default_subagent_reasoning_effort = "high"
 
 [shell_environment_policy.set]
 DEV_IMPLEMENTER_MODEL = "gpt-6.2-sol"
