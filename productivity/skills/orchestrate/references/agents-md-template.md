@@ -12,7 +12,7 @@ Implementation lives in the repos below. `.initiatives/` holds one directory
 for each initiative, and `.initiatives/README.md` is the index. `.notes/` holds
 one file for each discussion or decision that has no initiative.
 `.followups.md` holds the follow-ups with a due date.
-The index is read first in every session. Commit and push every change.
+Commit and push every change.
 At the start of every session, load the `productivity:orchestrate` skill.
 
 ## Repos
