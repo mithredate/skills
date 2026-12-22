@@ -23,7 +23,7 @@ The step is done when each git target has its branch checked out in a known dire
 Start every agent in this skill by `dev:run-agent`, with the role and inputs named below.
 Before the build, check that the host can start `dev:pr-reviewer`, `dev:security-reviewer`, `dev:blast-radius`, `dev:verifier`, `dev:finding-checker`, and `dev:merge-judge` by step 3 of `dev:run-agent`. On Claude Code, compare each of the six names with the agent types that the session lists for the Agent tool. Write one line for each name, `listed` or `missing`. A file in the plugin does not prove that a role is registered.
 If the host cannot start one of them, start no build. Stop with the status `blocked`, and name each role and its cause. On Claude Code, ask the user to run `/reload-plugins`, except in `orchestrate fire`, where no user is there.
-If a later start fails, stop with the status `blocked` too. A rejected escalation model is no failed start, because the Build section gives the next model. If a started agent returns no result, ask it for the result once. If it still returns none, stop with the status `blocked`, because a missing review is not a clean review.
+If a later start fails, stop with the status `blocked` too. A rejected escalation model is no failed start, because the Build section gives the next model. If a started implementer, reviewer, or verifier returns no JSON, ask it for the JSON once. If it still returns none, stop with the status `blocked`, because a missing review is not a clean review.
 `dev:merge-judge` is different, because the PR is already open. A failed start or a missing result of it counts as no verdict in the Merge section.
 
 ## Build

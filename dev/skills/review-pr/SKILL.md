@@ -12,7 +12,7 @@ First actions: call the Skill tool with `personal:work-like-mehrdad`, `personal:
 
 Review stance, order of findings, and the verify-don't-trust rule come from `personal:code-like-mehrdad`. The checklists are [../../agents/pr-reviewer.md](../../agents/pr-reviewer.md), [../../agents/security-reviewer.md](../../agents/security-reviewer.md), and [../../agents/blast-radius.md](../../agents/blast-radius.md). Each file is also the system prompt of its agent. The human decides whether to merge.
 
-An **engine** is the agent program and model family that runs a reviewer role, Claude Code or Codex. A **four-eyes review** runs each of the three checklists on both engines for the same diff. Native reviewers and the verifier use the current host's engine. The optional second-engine review follows the Codex section below. Report an engine that did not run; one engine cannot count as two.
+An **engine** is the agent program and model family that runs a reviewer role, Claude Code or Codex. A **four-eyes review** runs each of the three checklists on both engines for the same diff. The first review uses the engine of the host. The optional second-engine review follows the Codex section below. Report an engine that did not run; one engine cannot count as two.
 
 ## Gather
 
@@ -27,10 +27,11 @@ An **engine** is the agent program and model family that runs a reviewer role, C
 - If the PR author is someone else, use **inline** mode. The context is fresh already. A spawned agent would rebuild it for nothing.
 - If the PR author is the user, an agent of the user wrote the code. Use **fresh** mode. An agent that wrote code cannot review that code well.
 - If `--inline` or `--fresh` appears in the arguments, use that mode.
+- On Codex, always use **inline** mode, because `dev:run-agent` starts no named role there. If the author is the user, say in the report that the reviewer had no fresh context.
 
 ## Codex: the second engine
 
-This section starts Codex from Claude Code. On Codex, the native reviewers already use Codex; do not start them again as a second engine.
+This section starts Codex from Claude Code. On Codex, the session itself already uses Codex, so do not start Codex again as a second engine.
 If a second engine is requested on Codex, report `Claude review did not run: no Claude review is configured`.
 That review is not a four-eyes review.
 
@@ -58,7 +59,7 @@ If a required native role cannot start or return its result, report the review a
 
 - `dev:pr-reviewer` (20 turns, no shell). Give it the diff file path, the brief text, and the PR title and body. Also give it the ticket context that you gathered, and the repo root. Also give it the path of the repo's AGENTS.md or CLAUDE.md. Also give it the rubrics `references/code.md` and `references/testing.md` of `personal:code-like-mehrdad`. Also give it the reference of each language of the diff. Its input is the diff, not the repo. It can use Context7 for one library-documentation check.
 - `dev:security-reviewer` (20 turns, no shell). Give it the same inputs as `dev:pr-reviewer`.
-- `dev:verifier` (16 turns). Give it the base commit. If the branch under review is checked out, give it the directory that holds the branch. If the branch is not checked out, on Claude Code spawn it with `isolation: "worktree"`. Then its working directory is a new worktree, and the prompt names no directory. On another host, prepare an isolated checkout, and delete it after the review. Tell it to run `git fetch origin pull/<n>/head` and `git switch --detach FETCH_HEAD` there first. If isolation or either command fails, tell it to run no declared command and return `could_not_run`.
+- `dev:verifier` (16 turns). Give it the base commit. If the branch under review is checked out, give it the directory that holds the branch. If the branch is not checked out, spawn it with `isolation: "worktree"`. Then its working directory is a new worktree, and the prompt names no directory. Tell it to run `git fetch origin pull/<n>/head` and `git switch --detach FETCH_HEAD` there first. If isolation or either command fails, tell it to run no declared command and return `could_not_run`.
 - `dev:blast-radius` (40 turns, with a shell). Give it the same inputs as `dev:pr-reviewer`, and the base commit. Give it the directory of the branch, or isolate it the same as `dev:verifier`.
 
 A red verifier verdict is a `blocking` finding. Report a `could_not_run` verdict as such. Do not report it as green.
