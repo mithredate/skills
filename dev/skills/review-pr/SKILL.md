@@ -27,7 +27,7 @@ An **engine** is the agent program and model family that runs a reviewer role, C
 - If the PR author is someone else, use **inline** mode. The context is fresh already. A spawned agent would rebuild it for nothing.
 - If the PR author is the user, an agent of the user wrote the code. Use **fresh** mode. An agent that wrote code cannot review that code well.
 - If `--inline` or `--fresh` appears in the arguments, use that mode.
-- On Codex, always use **inline** mode, because `dev:run-agent` starts no named role there. If the author is the user, say in the report that the reviewer had no fresh context.
+- On Codex, always use **inline** mode, also with `--fresh`, because `dev:run-agent` starts no named role there. If the author is the user or the arguments hold `--fresh`, say in the report that the reviewer had no fresh context.
 
 ## Codex: the second engine
 
@@ -49,7 +49,7 @@ The step is done when each role has a JSON result or a reason. Each role reviews
 
 **Design baseline.** The repo, the ticket, or the PR can name an ADR or a design document. If one does, judge the design of the change against it first. A review that only checks the fit with the ticket says nothing about whether the design is sound. Fit with the ticket is one line of the review.
 
-On Claude Code, start the optional Codex script before you review. Apply both lenses of `pr-reviewer.md` to the diff yourself. Then apply `security-reviewer.md` as a second checklist. Then follow the steps of `blast-radius.md`. Read outside the diff only for the reasons that the checklists name. Use `grep` for this, not whole-file reads. If the branch is checked out, run the declared commands yourself. For a command that fails, follow the Base run section of [../../agents/verifier.md](../../agents/verifier.md) with the base commit. If the branch is not checked out, state that verification did not run.
+On Claude Code, start the optional Codex script before you review. Apply both lenses of `pr-reviewer.md` to the diff yourself. Then apply `security-reviewer.md` as a second checklist. Then follow the steps of `blast-radius.md`. Read outside the diff only for the reasons that the checklists name. Use `grep` for this, not whole-file reads. If the branch is checked out, run the declared commands yourself. For a command that fails, follow the Base run section of [../../agents/verifier.md](../../agents/verifier.md) with the base commit. If the branch is not checked out, use the head commit in place of `HEAD` in each step, run no proof on the checked-out code, and state that verification and the proof did not run.
 
 ## Fresh: three reviewers, one verifier
 
