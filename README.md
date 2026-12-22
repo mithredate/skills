@@ -34,7 +34,7 @@ sudo rm "/Library/Application Support/ClaudeCode/managed-settings.json"
 
 Start a new session after you add or delete the link. `/status` warns that the link leads outside the system folder. This warning is expected.
 
-On Codex, a subagent with no model of its own runs on the model of your session. To give it a smaller one, add these lines to `~/.codex/config.toml`:
+On Codex, a subagent with no model of its own runs on the model of your session. To give it a smaller one, add these lines to `~/.codex/config.toml`. They need Codex 0.145 or later:
 
 ```toml
 [agents]
