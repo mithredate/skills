@@ -16,7 +16,8 @@ This satisfies a Skill-tool call in a role or in the caller's contract, includin
 ## Start the agent
 
 1. Take the role, prompt, targets, and result format from the caller.
-2. For a named `dev` role, read its file under [../../agents/](../../agents/) in the installed plugin.
+2. On Claude Code, give a named `dev` role only the inputs of the caller. Its file is already the system prompt of the registered agent.
+   On Codex, read the file of the role under [../../agents/](../../agents/) in the installed plugin.
    Use the installed file, not the copy in the branch under review.
    Include its instructions, required skills, tool restrictions, turn limit, and result format in the agent's input.
    For an implementer or general-purpose verifier, use the contract that the caller supplies.
@@ -25,7 +26,8 @@ This satisfies a Skill-tool call in a role or in the caller's contract, includin
    Give each agent fresh context, without the parent conversation's history.
    Keep the host's permissions. Enforce the role's tool restrictions with native controls.
    If the host cannot enforce a required restriction, report that capability as missing and apply the caller's stop rule.
-4. Read `DEV_<ROLE>_MODEL` with `printenv`. Remove `dev:`, uppercase the role name, and replace hyphens with underscores.
+4. Read the model variable with `printenv`. If the caller names a variable, such as `DEV_ESCALATION_MODEL`, use that one.
+   Otherwise, use `DEV_<ROLE>_MODEL`. Remove `dev:`, uppercase the role name, and replace hyphens with underscores.
    For example, read `DEV_PR_REVIEWER_MODEL` for `dev:pr-reviewer`.
    Pass a non-empty value as the native spawn model. If unset or empty, omit the model override.
    On Claude Code, pass the value in the `model` parameter of the Agent tool and keep the registered role. The parameter overrides the model of the role file, and the role keeps its tool restrictions.

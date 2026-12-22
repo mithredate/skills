@@ -34,11 +34,12 @@ sudo rm "/Library/Application Support/ClaudeCode/managed-settings.json"
 
 Start a new session after you add or delete the link. `/status` warns that the link leads outside the system folder. This warning is expected.
 
-`codex-config.toml` holds the models of the same agents for Codex. Without it, each Codex agent runs on the model of your session. Run these commands to link it as the system config of Codex. Your `~/.codex/config.toml` overrides it.
+On Codex, a subagent with no model of its own runs on the model of your session. To give it a smaller one, add these lines to `~/.codex/config.toml`:
 
-```bash
-sudo mkdir -p /etc/codex
-sudo ln -sn ~/.claude/plugins/marketplaces/skills/codex-config.toml /etc/codex/config.toml
+```toml
+[agents]
+default_subagent_model = "gpt-6.2-sol"
+default_subagent_reasoning_effort = "high"
 ```
 
 ## Machine setup

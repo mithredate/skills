@@ -21,9 +21,9 @@ The session does not edit code or a target system. Agents build, review, and ver
 The step is done when each git target has its branch checked out in a known directory, and has its base commit.
 
 Start every agent in this skill by `dev:run-agent`, with the role and inputs named below.
-The named `dev` roles use the installed files of this plugin, also on a host without their native registrations.
-If a start fails, stop with the status `blocked` and name the role and cause.
-On Claude Code, suggest `/reload-plugins` only when a required plugin file or registration is missing.
+Before the build, check that the host can start `dev:pr-reviewer`, `dev:security-reviewer`, `dev:blast-radius`, `dev:verifier`, `dev:finding-checker`, and `dev:merge-judge` by step 3 of `dev:run-agent`. On Claude Code, the Agent tool lists each registered role.
+If the host cannot start one of them, start no build. Stop with the status `blocked`, and name each role and its cause. On Claude Code, ask the user to run `/reload-plugins`. In `orchestrate fire`, no user is there.
+If a later start fails, stop with the status `blocked` too. A failed start of `dev:merge-judge` is different, because the PR is already open. It counts as no verdict in the Merge section.
 
 ## Build
 
