@@ -27,7 +27,7 @@ An **engine** is the agent program and model family that runs a reviewer role, C
 - If the PR author is someone else, use **inline** mode. The context is fresh already. A spawned agent would rebuild it for nothing.
 - If the PR author is the user, an agent of the user wrote the code. Use **fresh** mode. An agent that wrote code cannot review that code well.
 - If `--inline` or `--fresh` appears in the arguments, use that mode.
-- On Codex, always use **inline** mode, also with `--fresh`, because `dev:run-agent` starts no named role there. If the author is the user or the arguments hold `--fresh`, say in the report that the reviewer had no fresh context.
+- On Codex, always use **inline** mode, also with `--fresh`, because `dev:run-agent` starts no named role there. If the arguments hold `--fresh`, say in the report that the review ran inline. If the author is the user, also say that the reviewer had no fresh context.
 
 ## Codex: the second engine
 
