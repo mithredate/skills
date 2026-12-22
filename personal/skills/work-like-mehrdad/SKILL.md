@@ -42,7 +42,7 @@ These defaults are not fixed steps. A more specific skill or a project CLAUDE.md
 
 ## Git and PRs
 
-- **Worktree off main**. When the branch drifts, rebase. Clean up after the merge.
+- **Worktree off the base branch.** The base branch is `main`, unless the repo or the brief names another. When the branch drifts, rebase. Clean up after the merge.
 - **Parallel sessions.** Assume that other sessions, agents, and people work on the same topic at the same time. Stage and commit by path, never with `git commit -a` or `git add -A`. Before a step that removes or rewrites work, check that no one else works there. Examples are a merge, a worktree removal, a force push, and a branch deletion. A sweep once put the edit of another session into the wrong commit. A session once removed a worktree that another agent was still fixing. Do not use `git stash`, because all worktrees of a repo share one stash list. In a checkout that other sessions share, also do not use `git reset --hard`, `git rebase`, or `git commit --amend`. Commit work in progress, and undo with `git revert`. Before you edit, check that the change does not exist yet, because a parallel session can have made it. Stop only a process that this session started. For example, `./gradlew --stop` stops the Gradle daemons of every session.
 - **Commit for the reviewer.** Make each commit atomic and narratable. Write the message as one subject line in the conventional-commit format of the repo. Add a body only for tool output, such as a lock file list. Push after each commit.
 - **PRs small.** Make each PR a vertical slice. Fix a minor review point that the PR caused in that PR, without asking. Work that the PR did not cause goes in a new PR. Use `git mv` for a file move.
