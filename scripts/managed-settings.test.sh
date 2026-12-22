@@ -88,5 +88,11 @@ for name in DEV_IMPLEMENTER_MODEL DEV_ESCALATION_MODEL; do
     failed=1
   fi
 done
+if jq -e '.env.DEV_ESCALATION_MODEL != .env.DEV_IMPLEMENTER_MODEL' managed-settings.json >/dev/null; then
+  echo "  ✓ round 3 runs on another model than rounds 1 and 2"
+else
+  echo "  ✘ round 3 runs on another model than rounds 1 and 2: both are $(jq -r .env.DEV_IMPLEMENTER_MODEL managed-settings.json)"
+  failed=1
+fi
 
 exit "$failed"

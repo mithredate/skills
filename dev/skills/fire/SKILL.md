@@ -23,13 +23,14 @@ The step is done when each git target has its branch checked out in a known dire
 Start every agent in this skill by `dev:run-agent`, with the role and inputs named below.
 Before the build, check that the host can start `dev:pr-reviewer`, `dev:security-reviewer`, `dev:blast-radius`, `dev:verifier`, `dev:finding-checker`, and `dev:merge-judge` by step 3 of `dev:run-agent`. On Claude Code, compare each of the six names with the agent types that the session lists for the Agent tool. Write one line for each name, `listed` or `missing`. A file in the plugin does not prove that a role is registered.
 If the host cannot start one of them, start no build. Stop with the status `blocked`, and name each role and its cause. On Claude Code, ask the user to run `/reload-plugins`. In `orchestrate fire`, no user is there.
-If a later start fails, stop with the status `blocked` too. A failed start of `dev:merge-judge` is different, because the PR is already open. It counts as no verdict in the Merge section.
+If a later start fails, stop with the status `blocked` too. If a started agent returns no result, ask it for the result once. If it still returns none, stop with the status `blocked`, because a missing review is not a clean review.
+`dev:merge-judge` is different, because the PR is already open. A failed start or a missing result of it counts as no verdict in the Merge section.
 
 ## Build
 
 Start one native implementation agent. Use `DEV_IMPLEMENTER_MODEL` in rounds 1 and 2, and `DEV_ESCALATION_MODEL` in round 3.
-Round 3 runs only after two failed rounds. If its variable is unset or empty, retain the implementation model and report no escalation.
-If the host rejects the escalation model, start round 3 with the implementation model. Keep the reason for the report.
+Round 3 runs only after two failed rounds. If its variable is unset or empty, use `DEV_IMPLEMENTER_MODEL` again and report no escalation.
+If the host rejects the escalation model, use `DEV_IMPLEMENTER_MODEL` again too. Keep the reason for the report.
 The session selects the variable from the round number. The implementer does not judge its own capability.
 
 If a target is a git repo, start the prompt with `First actions: call the Skill tool with dev:tdd.` Give it:

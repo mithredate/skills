@@ -6,7 +6,7 @@ Set the model variables in the configuration of the host. Read a model with one 
 printenv DEV_IMPLEMENTER_MODEL
 ```
 
-On Claude Code, set them in the `env` block of a settings file. The Agent tool takes an alias such as `opus`, not a full model ID. An alias moves to the newest model of its family:
+On Claude Code, set them in the `env` block of a settings file. The Agent tool takes an alias such as `opus`, not a full model ID:
 
 ```json
 { "env": { "DEV_IMPLEMENTER_MODEL": "opus" } }
