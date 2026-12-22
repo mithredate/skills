@@ -29,6 +29,7 @@ On Claude Code, suggest `/reload-plugins` only when a required plugin file or re
 
 Start one native implementation agent. Use `DEV_IMPLEMENTER_MODEL` in rounds 1 and 2, and `DEV_ESCALATION_MODEL` in round 3.
 Round 3 runs only after two failed rounds. If its variable is unset or empty, retain the implementation model and report no escalation.
+If the host rejects the escalation model, start round 3 with the implementation model. Keep the reason for the report.
 The session selects the variable from the round number. The implementer does not judge its own capability.
 
 If a target is a git repo, start the prompt with `First actions: call the Skill tool with dev:tdd.` Give it:
@@ -101,7 +102,7 @@ The first build is round 1. The run has at most 3 rounds. If round 3 does not pa
 2. If the status is `pass`, follow the Merge section. The step is done when the PR is merged, or when it stays a draft for the user.
 3. Report the status: `pass`, `blocked`, or `rounds_spent`. Then list each design question, with the line of the brief that requires the code. If the status is not `pass`, then give the blocker or the open findings, in this order: `discrepancy`, `blocking`, red checks. Then group the open `quality_note` items by the rule that they break, one line for each rule with its instances. When a blocker names a decision, list the options for the user. If the status is `pass`, say `merged` or `not merged`. For `not merged`, give the reasons that the PR waits for the user.
 4. If the status is `pass` and the run used more than one round, list each `blocking` finding that a patch round fixed. Write each one as the condition, boundary, or invariant that the first build missed. Do not name a path, a line, or code. For example, write "A token without an aud claim is valid input and must return 401", not "verify.ts:42 has no null check".
-5. Give the PR links, or the Verification evidence for a target that is not a git repo. If the status is not `pass`, give each branch and its directory instead of PR links. Give the rounds spent and the implementation model of each round when the host exposes it. Report when round 3 had no configured escalation model. List each Verification check that the brief puts after the merge. Give each second-engine review that did not run in the last round, with its reason. Name each Codex clone that a round kept.
+5. Give the PR links, or the Verification evidence for a target that is not a git repo. If the status is not `pass`, give each branch and its directory instead of PR links. Give the rounds spent and the implementation model of each round when the host exposes it. Report when round 3 had no configured escalation model, or when the host rejected it. List each Verification check that the brief puts after the merge. Give each second-engine review that did not run in the last round, with its reason. Name each Codex clone that a round kept.
 
 A draft PR is complete, and the reviewer and the verifier passed it. It is a draft so that the user reads it before other people do. Merge only by the Merge section.
 

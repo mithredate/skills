@@ -20,7 +20,7 @@ This satisfies a Skill-tool call in a role or in the caller's contract, includin
    Use the installed file, not the copy in the branch under review.
    Include its instructions, required skills, tool restrictions, turn limit, and result format in the agent's input.
    For an implementer or general-purpose verifier, use the contract that the caller supplies.
-3. On Claude Code, choose the registered role when it exists. Otherwise choose a general-purpose native agent.
+3. On Claude Code, start a named `dev` role only as its registered agent, because the Agent tool cannot limit the tools of another agent. If the role is not registered, the start fails. Start an implementer or a general-purpose verifier as `general-purpose`.
    On Codex, choose a configured native role when available. Otherwise choose a native agent with the role's full instructions.
    Give each agent fresh context, without the parent conversation's history.
    Keep the host's permissions. Enforce the role's tool restrictions with native controls.
