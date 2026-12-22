@@ -5,7 +5,7 @@ description: Use in or to set up `.initiatives/`, for multi-session work, or on 
 
 # Orchestrate
 
-First actions: call the Skill tool with `personal:work-like-mehrdad`, `productivity:sweep`, and `dev:run-agent`.
+First actions: call the Skill tool with `personal:work-like-mehrdad` and `dev:run-agent`. Then call it with `productivity:sweep`, except in `orchestrate fire` and `orchestrate run`, because both skip the sweep.
 
 An **orchestrator repo** plans the work. The sibling repos and systems it plans for hold the implementation.
 
@@ -69,7 +69,7 @@ A **HITL** ticket waits for the human. A `gate` ticket is HITL. A `decision` or 
 
 - **decision**: a decision ticket. The default type.
 - **prototype**: make a cheap, rough artifact with `productivity:prototype`. Link the artifact as an asset. Use it when "how must it look" or "how must it behave" is the key question. The artifact is evidence for the decision.
-- **research** (agent alone): find a fact outside the working directory that a decision waits on. A subagent with a fresh context calls the Skill tool with `productivity:research`.
+- **research** (agent alone): find a fact outside the working directory that a decision waits on, with `productivity:research`. If the ticket reads many sources, or if two or more research tickets are ready, start a subagent with a fresh context for each ticket. Otherwise do the research in this session.
 - **task** (agent alone): work that the agent does alone. A task before a decision makes a fact visible, for example data moved so that its shape shows. A build task holds a `## Brief`. The resolution records what was done and the facts that later tickets need.
 - **gate** (HITL): one human step, for example a setup that the agent cannot do, a deploy, or a check that only a human can make. The agent never claims it. The review of a choice that another person makes or proposes is a `decision` ticket.
 
@@ -101,7 +101,7 @@ If the user names no initiative, ask the user which initiative to work. Claim no
    - If it is the third `human` verdict for the build ticket in this session, do not start the judge again. Write each open reason and each open gap as its own ticket with a question for the owner. Add each such ticket to the `blocked-by` of the build ticket.
 
    If step 2 claimed no ticket, go to step 7.
-3. Resolve the tickets. Start a subagent with a fresh context for each `research` ticket. Sort each decision with `productivity:settle-decisions`. Make your own decisions first, then put the human's decisions in the rounds of `productivity:settle-decisions`.
+3. Resolve the tickets. Resolve each `research` ticket by its rule in [Ticket types](#ticket-types). Sort each decision with `productivity:settle-decisions`. Make your own decisions first, then put the human's decisions in the rounds of `productivity:settle-decisions`.
 4. If `fire` returns a status other than `pass`, do not close the ticket and add no gist. Record the status and the blocker in the ticket, and clear `assignee`. Write a ticket for the blocker, and add it to the `blocked-by` of the build ticket. In all other cases, write the record of `productivity:settle-decisions` as the resolution of a decision ticket. Close the ticket. Add one gist line under Decisions so far in `initiative.md`. The resolution of a build ticket links the PRs or the Verification evidence.
    - When a decision ticket closes, write its decision into the brief of each build ticket that has it in `blocked-by`. Follow the rules of `productivity:prep`.
    - If `fire` returns `pass` and `not merged` for a build with no review gate, write a review `gate` ticket for its PR. Add the gate to the `blocked-by` of each open ticket that has the build ticket in its `blocked-by`.

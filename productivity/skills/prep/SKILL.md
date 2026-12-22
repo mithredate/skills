@@ -6,7 +6,7 @@ argument-hint: "<request | issue key | thread link>"
 
 # Prep
 
-First actions: call the Skill tool with `personal:work-like-mehrdad`, `dev:ponytail`, and `dev:run-agent`.
+First actions: call the Skill tool with `personal:work-like-mehrdad`, `dev:ponytail`, `productivity:write-ste`, and `dev:run-agent`.
 
 **Arguments:** $ARGUMENTS. The argument is a requirement: a request in the user's words, a Jira or Linear key, or a link to a Slack or Teams thread. In an `orchestrate` hand-off, the requirement is the build ticket and the decisions of its initiative.
 
