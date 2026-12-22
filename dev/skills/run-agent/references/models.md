@@ -12,12 +12,7 @@ On Claude Code, set them in the `env` block of a settings file. The Agent tool t
 { "env": { "DEV_IMPLEMENTER_MODEL": "opus" } }
 ```
 
-On Codex, set them in `~/.codex/config.toml`. A Codex model ID holds its version, so check the IDs when OpenAI releases a model:
-
-```toml
-[shell_environment_policy.set]
-DEV_IMPLEMENTER_MODEL = "gpt-6.2-sol"
-```
+On Codex, `[shell_environment_policy.set]` in `~/.codex/config.toml` sets a variable. `fire` stops there before the build, so no implementer reads one yet.
 
 `DEV_ESCALATION_MODEL` is the model of the implementer in round 3 of `fire`.
 Other roles use the same naming rule, such as `DEV_BRIEF_JUDGE_MODEL` or `DEV_VERIFIER_MODEL`.

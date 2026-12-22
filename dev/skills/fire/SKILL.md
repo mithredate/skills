@@ -22,8 +22,8 @@ The step is done when each git target has its branch checked out in a known dire
 
 Start every agent in this skill by `dev:run-agent`, with the role and inputs named below.
 Before the build, check that the host can start `dev:pr-reviewer`, `dev:security-reviewer`, `dev:blast-radius`, `dev:verifier`, `dev:finding-checker`, and `dev:merge-judge` by step 3 of `dev:run-agent`. On Claude Code, compare each of the six names with the agent types that the session lists for the Agent tool. Write one line for each name, `listed` or `missing`. A file in the plugin does not prove that a role is registered.
-If the host cannot start one of them, start no build. Stop with the status `blocked`, and name each role and its cause. On Claude Code, ask the user to run `/reload-plugins`. In `orchestrate fire`, no user is there.
-If a later start fails, stop with the status `blocked` too. If a started agent returns no result, ask it for the result once. If it still returns none, stop with the status `blocked`, because a missing review is not a clean review.
+If the host cannot start one of them, start no build. Stop with the status `blocked`, and name each role and its cause. On Claude Code, ask the user to run `/reload-plugins`, except in `orchestrate fire`, where no user is there.
+If a later start fails, stop with the status `blocked` too. A rejected escalation model is no failed start, because the Build section gives the next model. If a started agent returns no result, ask it for the result once. If it still returns none, stop with the status `blocked`, because a missing review is not a clean review.
 `dev:merge-judge` is different, because the PR is already open. A failed start or a missing result of it counts as no verdict in the Merge section.
 
 ## Build
@@ -59,9 +59,6 @@ Start these agents in parallel, and wait for all of them:
   4. If the permission mode denies the call, each role did not run, with the reason `the call was denied`.
 
   Each Codex result is a reviewer result. Keep each `Codex review did not run` line and each `Codex clone kept` line of the round.
-  On Codex, the native reviewers already use Codex. They do not count as a Claude review.
-  If a second engine is requested there, report `Claude review did not run: no Claude review is configured`.
-  Keep that limit in the PR body and skip automatic merge.
 - `dev:verifier`, once for each git target, with its directory, its base commit, and its AGENTS.md or CLAUDE.md.
 - `dev:verifier`, once, for the brief's Verification checks of the git targets that the declared commands do not cover. Tell it to run each check and report it as a command. Give it no base commit.
 - One `general-purpose` agent for the Verification checks of each target that is not a git repo. That agent has the tools of the system, which `dev:verifier` does not have. Tell it to change nothing, and to return the JSON of `dev:verifier`.
@@ -113,7 +110,6 @@ Merge runs only when each condition below holds. Otherwise, skip it, and the PR 
 
 - The run opened exactly one PR, and every target of the brief is a git repo.
 - If Codex was switched on, each Codex role ran in the last round. A switched-off Codex review does not stop the merge.
-- Each requested second-engine review ran. Native reviewers on one engine cannot satisfy a request for two engines.
 - The run is not part of `orchestrate fire`. A session can set `approved:` with no human, so that PR waits for a human merge.
 - The AGENTS.md or CLAUDE.md of that repo on the base branch has the line `**fire can auto-merge.**`. Run `git fetch origin`, then read the file with `git show origin/<base branch>:<file>`. The PR branch can change the file, so its copy does not count.
 

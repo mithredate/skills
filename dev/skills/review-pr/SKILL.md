@@ -32,7 +32,7 @@ An **engine** is the agent program and model family that runs a reviewer role, C
 
 This section starts Codex from Claude Code. On Codex, the native reviewers already use Codex; do not start them again as a second engine.
 If a second engine is requested on Codex, report `Claude review did not run: no Claude review is configured`.
-That review has no four-eyes verdict.
+That review is not a four-eyes review.
 
 Codex runs only when `CODEX_REVIEW` is `on`. Any other value, or no value, switches it off. A machine sets the value in the `env` of `~/.claude/settings.json`. The **session value** is the value that `--codex` or `--no-codex` sets, or that the user sets in words in the session. The session value wins over the value of the machine. With no session value, run `printenv CODEX_REVIEW` to get the value of the machine.
 
