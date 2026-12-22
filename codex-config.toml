@@ -1,0 +1,11 @@
+# Machine-wide Codex settings of the owner. The AGENTS.md of this repo says how a machine links this file.
+# Codex reads it as its system layer, so ~/.codex/config.toml overrides each key.
+
+[agents]
+default_subagent_model = "gpt-6.2-sol"
+
+[shell_environment_policy.set]
+DEV_IMPLEMENTER_MODEL = "gpt-6.2-sol"
+DEV_ESCALATION_MODEL = "gpt-6.3-astra"
+DEV_BLAST_RADIUS_MODEL = "gpt-6.3-astra"
+DEV_VERIFIER_MODEL = "gpt-6-luna"

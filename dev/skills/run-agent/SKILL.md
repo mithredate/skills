@@ -28,7 +28,8 @@ This satisfies a Skill-tool call in a role or in the caller's contract, includin
 4. Read `DEV_<ROLE>_MODEL` with `printenv`. Remove `dev:`, uppercase the role name, and replace hyphens with underscores.
    For example, read `DEV_PR_REVIEWER_MODEL` for `dev:pr-reviewer`.
    Pass a non-empty value as the native spawn model. If unset or empty, omit the model override.
-   If a native role pins another model, use the generic path of step 3 with the same required controls.
+   On Claude Code, pass the value in the `model` parameter of the Agent tool and keep the registered role. The parameter overrides the model of the role file, and the role keeps its tool restrictions.
+   On Codex, the model of a role file overrides the spawn model. If a configured role pins another model, use the generic path of step 3 with the same required controls.
    When copying a Claude role into Codex, its Claude `model` field does not select a Codex model.
    If a configured model is rejected, report the rejection and apply the caller's stop rule.
 5. Wait for the native agent to finish. Return its result to the caller without changing its verdict or evidence.
