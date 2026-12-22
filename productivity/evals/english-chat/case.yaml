@@ -5,7 +5,7 @@ execution:
   timeout_seconds: 600
   allowed_tools: [Skill, Read]
   prompt: |
-    Call the Skill tool with `productivity:write-ste`, and then with `productivity:unslop`. Check the text between the two lines below with both skills. It is a text that people read. Do not rewrite it.
+    Call the Skill tool with `productivity:write-ste`, and then with `productivity:unslop`. Check the text between the two lines below with both skills. It is a text that agents read. Do not rewrite it.
 
     ---
     Checking the manifest should be performed prior to deployment. The team must groom the backlog first.

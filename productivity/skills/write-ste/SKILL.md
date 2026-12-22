@@ -1,11 +1,11 @@
 ---
 name: write-ste
-description: Use when writing a skill, an agent file, a reference, a PR body, a review finding, or a report.
+description: Use when writing a text that agents read, such as a skill, an agent file, a reference, or a brief.
 ---
 
 # Write STE
 
-**Simplified Technical English** (STE) is the ASD-STE100 controlled language. This file holds the subset we apply to every text that we author. Vendored skills are exempt. The specification is free on registration at https://www.asd-ste100.org/.
+**Simplified Technical English** (STE) is the ASD-STE100 controlled language. This file holds the subset we apply to every agent text that we author. An **agent text** is a text that agents read, such as a skill, an agent file, a reference, or a brief. The text for agents at the end of any text is an agent text too. An example is the `<details>` block of a PR body. Vendored skills are exempt. The specification is free on registration at https://www.asd-ste100.org/.
 
 STE is a standard for English only. The rules of this file apply to a text in any language.
 
@@ -29,9 +29,7 @@ STE is a standard for English only. The rules of this file apply to a text in an
 ## Sentences
 
 - Write short sentences. Write one idea per sentence.
-- An **agent text** is a text that agents read, such as a skill, an agent file, a reference, or a brief. The text for agents at the end of any text is an agent text too. An example is the `<details>` block of a PR body.
-- In an agent text, a procedure sentence has 20 words maximum. A description sentence has 25 words maximum. Write one instruction per sentence.
-- A text that people read has no word limit per sentence. Examples are a chat message, a report, a PR body, and a review finding.
+- A procedure sentence has 20 words maximum. A description sentence has 25 words maximum. Write one instruction per sentence.
 - Use the active voice. Name the actor: "the agent", "the user", "you".
 - Write an instruction in the imperative: "Read the file." Write a description in the present tense: "The file holds the rules."
 - Start a condition with "if" or "when" and put it before the instruction: "If the file is longer than 200 lines, move the section."
@@ -45,14 +43,13 @@ STE is a standard for English only. The rules of this file apply to a text in an
 
 - One topic per paragraph. Six sentences maximum per paragraph.
 - A sequence of actions is a numbered list. A set of items is a bulleted list. One item, one line.
-- In a text that people read, write a short paragraph where the ideas connect. Keep lists for separate items.
 - Every item in one list is a full sentence, or every item is a noun phrase. Do not mix the two.
 - A heading is a noun phrase or an imperative, not a question.
 - Put the warning or the condition before the action it applies to.
 
 ## Check before you finish
 
-1. In an agent text, read every sentence. Count the words. Split any sentence over the limit.
+1. Read every sentence. Count the words. Split any sentence over the limit.
 2. Search the file for each word that the Words section bans. Also search for an arrow, a slash for "or", and a semicolon. Each hit is a defect. A hit inside backticks is not a defect.
 3. Search for figurative words. Each hit is a defect.
 4. Search for two words that name the same thing. Keep one.
