@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Test the SessionStart hook and the model variables of managed-settings.json.
+# Test the SessionStart hook, the network lists, and the model variables of
+# managed-settings.json.
 # Each hook case runs the hook command with sh in an empty folder, with the two
 # Homebrew bundle paths swapped for paths in a temp folder that the test deletes.
 set -euo pipefail
@@ -80,6 +81,21 @@ else
   echo "  ✘ the env block has no SSL_CERT_FILE: it has $(jq -r .env.SSL_CERT_FILE managed-settings.json)"
   failed=1
 fi
+
+domain_case() { # name, list, host, wanted: true or false
+  local listed
+  listed=$(jq --arg list "$2" --arg host "$3" '.sandbox.network[$list]
+    | any(.[]; . == $host or (startswith("*.") and (.[1:] as $suffix | $host | endswith($suffix))))' managed-settings.json)
+  if [[ $listed == "$4" ]]; then
+    echo "  ✓ $1"
+  else
+    echo "  ✘ $1: $2 covers $3 is $listed"
+    failed=1
+  fi
+}
+domain_case "a call reaches the storage host of an Actions log" allowedDomains productionresultssa6.blob.core.windows.net true
+domain_case "a call does not reach the Azure storage of a stranger" allowedDomains example.blob.core.windows.net false
+domain_case "a call never reaches an AWS API host" deniedDomains sts.eu-central-1.amazonaws.com true
 
 # The Agent tool takes only an alias. Without these variables, the fire
 # implementer runs on CLAUDE_CODE_SUBAGENT_MODEL.
