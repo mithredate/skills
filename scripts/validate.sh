@@ -17,6 +17,8 @@ done
 failed=0
 manifest=.claude-plugin/marketplace.json
 TYPESCRIPT_VERSION=7.0.2
+# The sandbox reports each blocked telemetry host, which hides the real blocks.
+export DISABLE_TELEMETRY=1
 
 # The repo root is a marketplace, not a plugin. A root plugin.json makes
 # installers treat the root as one empty plugin named "skills" and ignore
@@ -96,7 +98,7 @@ for hooks_json in */hooks/hooks.json; do
   # Without this, a failed load passes against the old types.
   rm -rf "$plugin_dir/.claude-plugin/types"
   # claude -p writes types only for a watched --plugin-dir. /reload-plugins makes no model call.
-  CLAUDE_CODE_PLUGIN_DIR_WATCH=1 claude -p --plugin-dir "$plugin_dir" /reload-plugins </dev/null >/dev/null 2>&1 || true
+  CLAUDE_CODE_PLUGIN_DIR_WATCH=1 claude -p --strict-mcp-config --plugin-dir "$plugin_dir" /reload-plugins </dev/null >/dev/null 2>&1 || true
   if [ ! -f "$plugin_dir/.claude-plugin/types/tsconfig.json" ]; then
     echo "⚠ this claude wrote no mod types; skipped the type check of $plugin_dir. Run it locally."
     # In a folder with no mod, `claude plugin test` prints why mods cannot load.
