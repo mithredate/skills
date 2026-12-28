@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Test the SessionStart hook, the network lists, and the model variables of
-# managed-settings.json.
+# Test the SessionStart hook, the network lists, the Terraform check, and the
+# model variables of managed-settings.json.
 # Each hook case runs the hook command with sh in an empty folder, with the two
 # Homebrew bundle paths swapped for paths in a temp folder that the test deletes.
 set -euo pipefail
@@ -111,6 +111,17 @@ domain_case() { # name, list, host, wanted: true or false
 domain_case "a call reaches the storage host of an Actions log" allowedDomains productionresultssa6.blob.core.windows.net true
 domain_case "a call does not reach the Azure storage of a stranger" allowedDomains example.blob.core.windows.net false
 domain_case "a call never reaches an AWS API host" deniedDomains sts.eu-central-1.amazonaws.com true
+for host in hub.docker.com www.php.net nodejs.org api.fontsource.org api.fontshare.com cdn.fontshare.com \
+  fonts.bunny.net fonts.google.com fonts.googleapis.com fonts.gstatic.com; do
+  domain_case "a call reaches $host" allowedDomains "$host" true
+done
+
+if jq -e '.env.CHECKPOINT_DISABLE == "1"' managed-settings.json >/dev/null; then
+  echo "  ✓ Terraform makes no version check"
+else
+  echo "  ✘ Terraform makes no version check: CHECKPOINT_DISABLE is $(jq .env.CHECKPOINT_DISABLE managed-settings.json)"
+  failed=1
+fi
 
 # The Agent tool takes only an alias. Without these variables, the fire
 # implementer runs on CLAUDE_CODE_SUBAGENT_MODEL.
