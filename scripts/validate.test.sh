@@ -23,13 +23,15 @@ for mod in mod-a mod-b; do
 done
 
 stub "$tmp/bin/node" "exit 0"
-stub "$tmp/bin/npx" '[[ $FAKE != type-error ]]'
+# Each fake names the mod that it got, so a case fails if validate.sh leaves out a mod.
+stub "$tmp/bin/npx" 'echo "fake npx checked the types of ${!#}"; [[ $FAKE != type-error || ${!#} != mod-b ]]'
 # In the sandbox, telemetry and MCP servers reach blocked hosts, so the fake
 # refuses a call that does not turn them off.
 stub "$tmp/bin/claude" '
 [[ $DISABLE_TELEMETRY == 1 ]] || exit 1
 case "$*" in
   "plugin --help") [[ $FAKE == no-plugin-test ]] || echo "  test [path]  Run the tests of a mod" ;;
+  "plugin test "*) echo "fake claude ran the tests of $3"; [[ $FAKE != test-failure || $3 != mod-b ]] ;;
   "-p --strict-mcp-config --plugin-dir "*)
     [[ $FAKE != no-types ]] || exit 1
     mkdir -p "$4/.claude-plugin/types" && echo "{}" >"$4/.claude-plugin/types/tsconfig.json" ;;
@@ -51,8 +53,11 @@ check() { # name, fake behavior, wanted exit code, wanted texts
   fi
 }
 
-check "passes when claude runs the tests and writes the types of each mod" ok 0 "All validations passed."
-check "fails on a type error" type-error 1 "One or more validations failed."
+check "passes when claude runs the tests and writes the types of each mod" ok 0 "All validations passed." \
+  "fake claude ran the tests of mod-a" "fake claude ran the tests of mod-b" \
+  "fake npx checked the types of mod-a" "fake npx checked the types of mod-b"
+check "fails on a failed test of the second mod" test-failure 1 "One or more validations failed."
+check "fails on a type error in the second mod" type-error 1 "One or more validations failed."
 check "fails when claude has no plugin test" no-plugin-test 1 "skipped mod tests"
 check "fails when claude writes no types, and names each mod" no-types 1 \
   "skipped the type check of mod-a" "skipped the type check of mod-b"
