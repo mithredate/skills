@@ -40,14 +40,18 @@ check() { # name, case folder, wanted env file text, wanted stdout pattern
 d=$tmp/both
 mkdir -p "$d" && touch "$d/opt.pem" "$d/usr.pem" "$d/env"
 run "$d" "$d/opt.pem" "$d/usr.pem" CLAUDE_ENV_FILE="$d/env"
-check "with both bundles, the env file exports the /opt/homebrew bundle" "$d" \
-  "export SSL_CERT_FILE=$d/opt.pem" ""
+check "with both bundles, the env file exports the /opt/homebrew bundle, also for Node" "$d" \
+  "export SSL_CERT_FILE=$d/opt.pem
+export NODE_USE_SYSTEM_CA=0
+export NODE_EXTRA_CA_CERTS=$d/opt.pem" ""
 
 d=$tmp/usr-only
 mkdir -p "$d" && touch "$d/usr.pem" "$d/env"
 run "$d" "$d/opt.pem" "$d/usr.pem" CLAUDE_ENV_FILE="$d/env"
-check "with only the /usr/local bundle, the env file exports it" "$d" \
-  "export SSL_CERT_FILE=$d/usr.pem" ""
+check "with only the /usr/local bundle, the env file exports it, also for Node" "$d" \
+  "export SSL_CERT_FILE=$d/usr.pem
+export NODE_USE_SYSTEM_CA=0
+export NODE_EXTRA_CA_CERTS=$d/usr.pem" ""
 
 d=$tmp/already-set
 mkdir -p "$d" && touch "$d/opt.pem" "$d/env"
