@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Validate the marketplace manifest and every plugin in the repo using the
 # official `claude plugin validate` command, plus structural checks that the
-# official validator does not cover. Exits non-zero if any check fails.
+# official validator does not cover. Exits non-zero if any check fails, or if it
+# skips a check of a mod.
 # Used by CI; also safe to run locally before committing.
 set -euo pipefail
 
@@ -70,14 +71,16 @@ scripts/score-writing.test.sh || failed=1
 scripts/check-score-lines.test.sh || failed=1
 scripts/check-descriptions.test.sh || failed=1
 scripts/managed-settings.test.sh || failed=1
+scripts/validate.test.sh || failed=1
 dev/skills/review-pr/scripts/codex-review.test.sh || failed=1
 
-# Mod tests run the hooks module against the engine's test kit. Some builds,
-# such as npm's latest in CI, have no `claude plugin test` yet.
+# Mod tests run the hooks module against the engine's test kit. A later claude
+# can drop `plugin test`, and CI must not pass with no mod tests.
 echo
 echo "→ mod tests"
 if ! claude plugin --help 2>&1 | grep -E '^ +test\b' >/dev/null; then
-  echo "⚠ this claude has no \`plugin test\`; skipped mod tests. Run them locally."
+  echo "✘ this claude has no \`plugin test\`; skipped mod tests."
+  failed=1
 else for hooks_json in */hooks/hooks.json; do
   if jq -e '.modules' "$hooks_json" >/dev/null; then
     plugin_dir=$(dirname "$(dirname "$hooks_json")")
@@ -100,7 +103,8 @@ for hooks_json in */hooks/hooks.json; do
   # claude -p writes types only for a watched --plugin-dir. /reload-plugins makes no model call.
   CLAUDE_CODE_PLUGIN_DIR_WATCH=1 claude -p --strict-mcp-config --plugin-dir "$plugin_dir" /reload-plugins </dev/null >/dev/null 2>&1 || true
   if [ ! -f "$plugin_dir/.claude-plugin/types/tsconfig.json" ]; then
-    echo "⚠ this claude wrote no mod types; skipped the type check of $plugin_dir. Run it locally."
+    echo "✘ this claude wrote no mod types; skipped the type check of $plugin_dir."
+    failed=1
     # In a folder with no mod, `claude plugin test` prints why mods cannot load.
     (cd "$(mktemp -d)" && claude plugin test 2>&1 | head -2 | sed 's/^/    /') || true
     continue
