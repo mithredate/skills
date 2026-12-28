@@ -19,7 +19,7 @@ run() { # case folder, bundle for /opt/homebrew, bundle for /usr/local, env assi
   cmd=${cmd//"$usr"/$3}
   shift 3
   mkdir -p "$dir/cwd"
-  (cd "$dir/cwd" && env -u SSL_CERT_FILE -u CLAUDE_ENV_FILE "$@" sh -c "$cmd") \
+  (cd "$dir/cwd" && env -u SSL_CERT_FILE -u NODE_EXTRA_CA_CERTS -u CLAUDE_ENV_FILE "$@" sh -c "$cmd") \
     >"$dir/stdout" 2>"$dir/stderr" || echo "exit $?" >>"$dir/stderr"
 }
 check() { # name, case folder, wanted env file text, wanted stdout pattern
@@ -58,6 +58,21 @@ d=$tmp/already-set
 mkdir -p "$d" && touch "$d/opt.pem" "$d/env"
 run "$d" "$d/opt.pem" "$d/usr.pem" CLAUDE_ENV_FILE="$d/env" SSL_CERT_FILE=/etc/ssl/cert.pem
 check "a set SSL_CERT_FILE leaves the env file empty" "$d" "" ""
+
+d=$tmp/node-certs-set
+mkdir -p "$d" && touch "$d/opt.pem" "$d/env"
+run "$d" "$d/opt.pem" "$d/usr.pem" CLAUDE_ENV_FILE="$d/env" NODE_EXTRA_CA_CERTS=/etc/ssl/private-ca.pem
+check "a set NODE_EXTRA_CA_CERTS stays" "$d" \
+  "export SSL_CERT_FILE=$d/opt.pem
+export NODE_USE_SYSTEM_CA=0" ""
+
+d=$tmp/node-certs-empty
+mkdir -p "$d" && touch "$d/opt.pem" "$d/env"
+run "$d" "$d/opt.pem" "$d/usr.pem" CLAUDE_ENV_FILE="$d/env" NODE_EXTRA_CA_CERTS=
+check "an empty NODE_EXTRA_CA_CERTS gets the bundle" "$d" \
+  "export SSL_CERT_FILE=$d/opt.pem
+export NODE_USE_SYSTEM_CA=0
+export NODE_EXTRA_CA_CERTS=$d/opt.pem" ""
 
 d=$tmp/no-bundle
 mkdir -p "$d" && touch "$d/env"
