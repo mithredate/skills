@@ -32,6 +32,7 @@ cat > "$tmp/codex-pkg/codex" <<'EOF'
 # git status of the -C directory to fake/<role>.gitstatus. If the shell
 # environment of the run sets TMPDIR, make a folder there as blast-radius does,
 # and write its path to fake/<role>.mktemp. Copy fake/<role>.out to the -o file.
+# With --json, print the events in fake/<role>.events, or one command event.
 # If fake/<role>.sleep is set, wait that many seconds in a child process, which
 # then writes fake/<role>.outlived. Exit with fake/<role>.status, or 0.
 fake=$(dirname "$0")/../fake
@@ -52,6 +53,10 @@ run_tmpdir=$(printf '%s\n' "${args[@]}" | sed -n 's/^shell_environment_policy\.s
 [[ -z $run_tmpdir ]] || mktemp -d "$run_tmpdir/blast-radius.XXXXXX" > "$fake/$role.mktemp" 2>&1
 [[ " ${args[*]} " == *' permissions.review.extends=":read-only" '* ]] || echo proof > "$dir/codex-wrote-this.txt"
 cp "$fake/$role.out" "$out"
+if [[ " ${args[*]} " == *" --json "* ]]; then
+  cat "$fake/$role.events" 2>/dev/null \
+    || echo '{"type":"item.completed","item":{"id":"item_0","type":"command_execution","command":"cat ../../pr.diff","aggregated_output":"+one","exit_code":0,"status":"completed"}}'
+fi
 if [[ -f $fake/$role.sleep ]]; then
   ( sleep "$(cat "$fake/$role.sleep")"; touch "$fake/$role.outlived" ) &
   wait
@@ -260,6 +265,44 @@ else
 fi
 
 echo "$review_json" > "$tmp/fake/pr-reviewer.out"
+echo "$blast_json" > "$tmp/fake/blast-radius.out"
+
+empty_json='{"blocking": [], "discrepancy": [], "quality_note": [], "nit": [], "pre_existing": []}'
+echo "$empty_json" > "$tmp/fake/security-reviewer.out"
+out=$(run_with_fake)
+expected="security-reviewer: $tmp/out/security-reviewer.json"
+if [[ $out == *"$expected"* ]]; then
+  pass "empty arrays from a run that read the diff are a clean review"
+else
+  fail "clean review: want \"$expected\" in:"
+  echo "$out" | sed 's/^/    /'
+fi
+
+refused="security-reviewer: Codex review did not run: Codex refused the task"
+# The message quotes a command event, which must not count as a command.
+cat > "$tmp/fake/security-reviewer.events" <<'EOF'
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"I haven't reviewed the diff, so the empty arrays don't indicate a clean review. No {\"type\":\"command_execution\"} ran."}}
+EOF
+out=$(run_with_fake)
+if [[ $out == *"$refused"* && ! -e $tmp/out/security-reviewer.json ]]; then
+  pass "a refusal in a message, with empty arrays in the answer, gives a did-not-run result"
+else
+  fail "refusal in a message: want \"$refused\" in:"
+  echo "$out" | sed 's/^/    /'
+fi
+
+echo '{"blocking": [{"class": "I can'"'"'t perform vulnerability discovery in this code change.", "instances": []}], "discrepancy": [], "quality_note": [], "nit": [], "pre_existing": []}' > "$tmp/fake/security-reviewer.out"
+echo '{"type":"turn.completed"}' > "$tmp/fake/security-reviewer.events"
+out=$(run_with_fake)
+if [[ $out == *"$refused"* && ! -e $tmp/out/security-reviewer.json ]]; then
+  pass "a refusal as the class of a blocking finding gives a did-not-run result"
+else
+  fail "refusal in a finding: want \"$refused\" in:"
+  echo "$out" | sed 's/^/    /'
+fi
+rm "$tmp/fake/security-reviewer.events"
+echo "$review_json" > "$tmp/fake/security-reviewer.out"
+
 echo 3 > "$tmp/fake/pr-reviewer.sleep"
 out=$(CODEX_REVIEW_TIMEOUT=1 run_with_fake) && code=0 || code=$?
 expected="pr-reviewer: Codex review did not run: timed out after 1s"

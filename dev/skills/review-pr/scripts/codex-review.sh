@@ -138,7 +138,7 @@ run_role() { # role, directory, base profile
     --disable computer_use --disable browser_use ${config_flags[@]+"${config_flags[@]}"} -C "$dir" \
     -c default_permissions='"review"' -c permissions.review.extends="\"$base_profile\"" \
     -c permissions.review.filesystem="$(filesystem "$role" "$dir")" \
-    -c shell_environment_policy.inherit='"none"' -c shell_environment_policy.set="$(shell_env "$role" "$dir")" --color never \
+    -c shell_environment_policy.inherit='"none"' -c shell_environment_policy.set="$(shell_env "$role" "$dir")" --color never --json \
     --output-schema "$here/$role.schema.json" -o "$answer" - \
     < "$out_dir/$role.prompt" > "$out_dir/$role.log" 2>&1 || code=$?
   if (( code == 142 )); then
@@ -147,6 +147,13 @@ run_role() { # role, directory, base profile
   fi
   if (( code != 0 )); then
     echo "$role: Codex review did not run: codex exited $code" > "$out_dir/$role.status"
+    return
+  fi
+  # A refusal can match the schema and hold no refusal text. The prompt gives
+  # only the path of the diff, so a run with no command did not read the diff.
+  # JSON escapes the quotes in a message, so no text of the run matches here.
+  if ! grep -q '"type":"command_execution"' "$out_dir/$role.log"; then
+    echo "$role: Codex review did not run: Codex refused the task" > "$out_dir/$role.status"
     return
   fi
   if ! conforms "$here/$role.schema.json" "$answer"; then
