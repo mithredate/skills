@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Test the SessionStart hook and the model variables of managed-settings.json.
+# Test the SessionStart hook, the network lists, the Terraform check, and the
+# model variables of managed-settings.json.
 # Each hook case runs the hook command with sh in an empty folder, with the two
 # Homebrew bundle paths swapped for paths in a temp folder that the test deletes.
 set -euo pipefail
@@ -18,7 +19,7 @@ run() { # case folder, bundle for /opt/homebrew, bundle for /usr/local, env assi
   cmd=${cmd//"$usr"/$3}
   shift 3
   mkdir -p "$dir/cwd"
-  (cd "$dir/cwd" && env -u SSL_CERT_FILE -u CLAUDE_ENV_FILE "$@" sh -c "$cmd") \
+  (cd "$dir/cwd" && env -u SSL_CERT_FILE -u NODE_EXTRA_CA_CERTS -u CLAUDE_ENV_FILE "$@" sh -c "$cmd") \
     >"$dir/stdout" 2>"$dir/stderr" || echo "exit $?" >>"$dir/stderr"
 }
 check() { # name, case folder, wanted env file text, wanted stdout pattern
@@ -40,19 +41,38 @@ check() { # name, case folder, wanted env file text, wanted stdout pattern
 d=$tmp/both
 mkdir -p "$d" && touch "$d/opt.pem" "$d/usr.pem" "$d/env"
 run "$d" "$d/opt.pem" "$d/usr.pem" CLAUDE_ENV_FILE="$d/env"
-check "with both bundles, the env file exports the /opt/homebrew bundle" "$d" \
-  "export SSL_CERT_FILE=$d/opt.pem" ""
+check "with both bundles, the env file exports the /opt/homebrew bundle, also for Node" "$d" \
+  "export SSL_CERT_FILE=$d/opt.pem
+export NODE_USE_SYSTEM_CA=0
+export NODE_EXTRA_CA_CERTS=$d/opt.pem" ""
 
 d=$tmp/usr-only
 mkdir -p "$d" && touch "$d/usr.pem" "$d/env"
 run "$d" "$d/opt.pem" "$d/usr.pem" CLAUDE_ENV_FILE="$d/env"
-check "with only the /usr/local bundle, the env file exports it" "$d" \
-  "export SSL_CERT_FILE=$d/usr.pem" ""
+check "with only the /usr/local bundle, the env file exports it, also for Node" "$d" \
+  "export SSL_CERT_FILE=$d/usr.pem
+export NODE_USE_SYSTEM_CA=0
+export NODE_EXTRA_CA_CERTS=$d/usr.pem" ""
 
 d=$tmp/already-set
 mkdir -p "$d" && touch "$d/opt.pem" "$d/env"
 run "$d" "$d/opt.pem" "$d/usr.pem" CLAUDE_ENV_FILE="$d/env" SSL_CERT_FILE=/etc/ssl/cert.pem
 check "a set SSL_CERT_FILE leaves the env file empty" "$d" "" ""
+
+d=$tmp/node-certs-set
+mkdir -p "$d" && touch "$d/opt.pem" "$d/env"
+run "$d" "$d/opt.pem" "$d/usr.pem" CLAUDE_ENV_FILE="$d/env" NODE_EXTRA_CA_CERTS=/etc/ssl/private-ca.pem
+check "a set NODE_EXTRA_CA_CERTS stays" "$d" \
+  "export SSL_CERT_FILE=$d/opt.pem
+export NODE_USE_SYSTEM_CA=0" ""
+
+d=$tmp/node-certs-empty
+mkdir -p "$d" && touch "$d/opt.pem" "$d/env"
+run "$d" "$d/opt.pem" "$d/usr.pem" CLAUDE_ENV_FILE="$d/env" NODE_EXTRA_CA_CERTS=
+check "an empty NODE_EXTRA_CA_CERTS gets the bundle" "$d" \
+  "export SSL_CERT_FILE=$d/opt.pem
+export NODE_USE_SYSTEM_CA=0
+export NODE_EXTRA_CA_CERTS=$d/opt.pem" ""
 
 d=$tmp/no-bundle
 mkdir -p "$d" && touch "$d/env"
@@ -74,6 +94,32 @@ if jq -e '.env | has("SSL_CERT_FILE") | not' managed-settings.json >/dev/null; t
   echo "  ✓ the env block has no SSL_CERT_FILE"
 else
   echo "  ✘ the env block has no SSL_CERT_FILE: it has $(jq -r .env.SSL_CERT_FILE managed-settings.json)"
+  failed=1
+fi
+
+domain_case() { # name, list, host, wanted: true or false
+  local listed
+  listed=$(jq --arg list "$2" --arg host "$3" '.sandbox.network[$list]
+    | any(.[]; . == $host or (startswith("*.") and (.[1:] as $suffix | $host | endswith($suffix))))' managed-settings.json)
+  if [[ $listed == "$4" ]]; then
+    echo "  ✓ $1"
+  else
+    echo "  ✘ $1: $2 covers $3 is $listed"
+    failed=1
+  fi
+}
+domain_case "a call reaches the storage host of an Actions log" allowedDomains productionresultssa6.blob.core.windows.net true
+domain_case "a call does not reach the Azure storage of a stranger" allowedDomains example.blob.core.windows.net false
+domain_case "a call never reaches an AWS API host" deniedDomains sts.eu-central-1.amazonaws.com true
+for host in hub.docker.com www.php.net nodejs.org api.fontsource.org api.fontshare.com cdn.fontshare.com \
+  fonts.bunny.net fonts.google.com fonts.googleapis.com fonts.gstatic.com; do
+  domain_case "a call reaches $host" allowedDomains "$host" true
+done
+
+if jq -e '.env.CHECKPOINT_DISABLE == "1"' managed-settings.json >/dev/null; then
+  echo "  ✓ Terraform makes no version check"
+else
+  echo "  ✘ Terraform makes no version check: CHECKPOINT_DISABLE is $(jq .env.CHECKPOINT_DISABLE managed-settings.json)"
   failed=1
 fi
 
